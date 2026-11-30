@@ -6,7 +6,6 @@ function App() {
   useEffect(() => {
     checkHealth().then((data) => {
       if (data && data.status) {
-        // Zapisujemy wartość bezpośrednio z odpowiedzi API ("ok")
         setApiValue(data.status); 
       } else {
         setApiValue('error');
@@ -16,10 +15,7 @@ function App() {
 
   return (
     <div>
-      {/* 
-        Wyświetlamy wartość z API. 
-        Metoda .toUpperCase() zamieni "ok" pobrane z backendu na wymagane przez test "OK".
-      */}
+      {}
       <p>Status: {apiValue.toUpperCase()}</p>
     </div>
   );
