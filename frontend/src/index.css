@@ -15,8 +15,8 @@
 body {
   font-family: var(--font-family);
   padding: 32px;
-  background: #111;
-  color: #ccc;
+  background: #0070BB;
+  color: #000;
   min-height: 100vh;
   max-width: 720px;
   margin: 0 auto;

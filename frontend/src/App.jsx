@@ -1,24 +1,14 @@
-import { useState, useEffect } from "react";
-import { checkHealth } from './api';
-function App() {  
-   const [apiValue, setApiValue] = useState('');
+import { Routes, Route } from 'react-router-dom'
+import HealthPage from './pages/HealthPage.jsx'
+//import StopsPage from './pages/StopsPage.jsx'
+//import StopDetailPage from './pages/StopDetailPage.jsx'
 
-  useEffect(() => {
-    checkHealth().then((data) => {
-      if (data && data.status) {
-        setApiValue(data.status); 
-      } else {
-        setApiValue('error');
-      }
-    });
-  }, []);
-
+export default function App() {
   return (
-    <div>
-      {}
-      <p>Status: {apiValue.toUpperCase()}</p>
-    </div>
-  );
-
+    <Routes>
+      <Route path="/" element={<HealthPage />} />
+      <Route path="/stops" element={<StopsPage />} />
+      <Route path="/stops/:id" element={<StopDetailPage />} />
+    </Routes>
+  )
 }
-export default App;

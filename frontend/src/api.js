@@ -1,9 +1,11 @@
 const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:3001/api";
 
+// CHECK HEALTH API
 export async function checkHealth() {
   const res = await fetch(`${API_URL}/v1/health`);
   return res.json();
 }
+
 
 export async function getProducts() {
   const res = await fetch(`${API_URL}/product`);
@@ -38,3 +40,26 @@ export async function deleteProduct(id) {
   });
   return res.json();
 }
+
+// STOPS API
+export async function getStops() {
+  const res = await fetch(`${API_URL}/stop`);
+  return handleResponse(res);
+}
+
+export async function getStop(id) {
+  const res = await fetch(`${API_URL}/stop/${id}`);
+  return handleResponse(res);
+}
+
+async function handleResponse(res){
+    if (!res.ok) {
+        let message = `Błąd serwera: ${res.status}`;
+        try {
+          const err = await res.json();
+          if (err.message) message = err.message;
+        } catch {}
+            throw new Error(message);
+          }
+          return res.json();
+        }
