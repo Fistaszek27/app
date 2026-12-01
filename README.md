@@ -33,7 +33,7 @@ Jednostránková aplikace v Reactu postavená na Vite.
 
 Kód je v `frontend/src/`:
 
-- `api.js`: komunikace s backendem (`getProducts`, `createProduct`, `updateProduct`, `deleteProduct`).
+- `api/`: komunikace s backendem, rozdělená podle témat: `client.js` (společná logika), `health.js`, `products.js`, `stops.js`.
 - `App.jsx`: hlavní komponenta, drží stav seznamu produktů.
 - `ProductForm.jsx`: formulář pro přidání a úpravu.
 - `ProductTable.jsx`: vykresluje seznam produktů.
@@ -92,7 +92,7 @@ A React single-page app built with Vite.
 
 Code lives in `frontend/src/`:
 
-- `api.js`: talks to the backend (`getProducts`, `createProduct`, `updateProduct`, `deleteProduct`).
+- `api/`: talks to the backend, split by topic: `client.js` (shared logic), `health.js`, `products.js`, `stops.js`.
 - `App.jsx`: the top-level component, holds the product list state.
 - `ProductForm.jsx`: the add/edit form.
 - `ProductTable.jsx`: renders the product list.
