@@ -1,4 +1,4 @@
-package com.example.buffet;
+package com.example.buffet.Controllers;
 
 import java.util.Map;
 import org.springframework.web.bind.annotation.GetMapping;

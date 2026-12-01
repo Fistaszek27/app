@@ -6,6 +6,16 @@
   font-display: swap;
 }
 
+html,
+body {
+  font-family: var(--font-family);
+  font-weight: var(--font-weight-normal);
+  font-size: var(--font-size-md);
+  background: var(--bg-page);
+  color: var(--text-main);
+  min-height: 100vh;
+}
+
 *, *::before, *::after {
   margin: 0;
   padding: 0;
@@ -22,6 +32,7 @@ body {
 }
 
 h1, h2, h3 {
+  font-family: var(--font-family);
   font-weight: var(--font-weight-bold);
   margin-bottom: var(--space-3);
 }
