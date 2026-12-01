@@ -1,1 +1,0 @@
-// Obrazki inazwa - link
