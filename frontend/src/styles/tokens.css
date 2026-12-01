@@ -1,0 +1,49 @@
+:root {
+  --color-blue: #0070BB;
+  --color-green: #91F5AD;
+  --color-blue-dark: #0257A5;
+  --color-white: #FFFFFF;
+  --color-black: #1A1A1A;
+  --color-teal-1: #6DD4B1;
+  --color-teal-2: #49B3B4;
+  --color-teal-3: #2592B8;
+
+  --bg-page: var(--color-white);
+  --bg-surface: var(--color-white);
+  --text-main: var(--color-black);
+  --text-on-blue: var(--color-white);
+  --accent: var(--color-blue);
+  --accent-hover: var(--color-blue-dark);
+  --highlight: var(--color-green);
+  --brand-gradient: linear-gradient(
+    135deg,
+    var(--color-green),
+    var(--color-teal-1),
+    var(--color-teal-2),
+    var(--color-teal-3),
+    var(--color-blue)
+  );
+
+  --font-family: 'Dosis', system-ui, sans-serif;
+  --font-size-sm: 0.875rem;
+  --font-size-md: 1rem;
+  --font-size-lg: 1.25rem;
+  --font-size-xl: 2rem;
+  --font-weight-normal: 500;
+  --font-weight-bold: 700;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 16px;
+  --space-4: 24px;
+  --space-5: 32px;
+  --space-6: 48px;
+
+  --radius-sm: 8px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --shadow-card: 0 4px 16px rgba(26, 26, 26, 0.08);
+  --shadow-card-hover: 0 8px 24px rgba(0, 112, 187, 0.25);
+
+  --transition: 0.2s ease;
+}

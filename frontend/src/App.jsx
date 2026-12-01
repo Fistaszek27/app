@@ -1,28 +1,28 @@
-import { useState, useEffect } from "react";
-import { checkHealth } from './api';
-function App() {  
-   const [apiValue, setApiValue] = useState('');
+import { Routes, Route, BrowserRouter } from 'react-router-dom';
+import HealthPage from './pages/HealthPage.jsx';
+import StopsPage from './pages/StopsPage.jsx';
+import StopDetailPage from './pages/StopDetailPage.jsx';
 
-  useEffect(() => {
-    checkHealth().then((data) => {
-      if (data && data.status) {
-        // Zapisujemy wartość bezpośrednio z odpowiedzi API ("ok")
-        setApiValue(data.status); 
-      } else {
-        setApiValue('error');
-      }
-    });
-  }, []);
+function PL(){
 
-  return (
-    <div>
-      {/* 
-        Wyświetlamy wartość z API. 
-        Metoda .toUpperCase() zamieni "ok" pobrane z backendu na wymagane przez test "OK".
-      */}
-      <p>Status: {apiValue.toUpperCase()}</p>
-    </div>
+  return(
+
+    <h1>ldsad</h1>
+
   );
 
 }
-export default App;
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<PL />} />
+        <Route path="/health" element={<HealthPage />} />
+        <Route path="/stops" element={<StopsPage />} />
+        <Route path="/stops/:id" element={<StopDetailPage />} />
+      </Routes>
+    </BrowserRouter>
+   
+  );
+}
