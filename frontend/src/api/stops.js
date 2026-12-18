@@ -10,7 +10,7 @@ const MOCK_STOPS = [
 
 export async function getStops() {
   if (USE_MOCK_STOPS) return MOCK_STOPS;
-  return request("/stop");
+  return request("/v1/stops");
 }
 
 export async function getStop(id) {
@@ -19,5 +19,5 @@ export async function getStop(id) {
     if (!stop) throw new Error("Nie znaleziono przystanku");
     return stop;
   }
-  return request(`/stop/${id}`);
+  return request(`/v1/stops/${id}`);
 }
