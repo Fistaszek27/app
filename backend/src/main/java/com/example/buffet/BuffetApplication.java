@@ -12,8 +12,5 @@ public class BuffetApplication {
         SpringApplication.run(BuffetApplication.class, args);
     }
 
-    @Bean
-    public CommandLineRunner testPobierania(NameRepository repository) {
-        return args -> repository.findAll().forEach(n -> System.out.println(n.getName()));
-    }
+
 }
