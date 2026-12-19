@@ -9,10 +9,26 @@ import java.util.List;
 
 @RestController
 public class StopsEndpoint {
+    public record StopDto(
+            String id,
+            String name,
+            String image_url,
+            boolean wheelchair_accessible,
+            boolean has_shelter,
+            boolean has_ticket_machine
+    ) {}
 
     @GetMapping("/api/v1/stops")
     public List<Object> getStops(){
-        return List.of("OK");
+        return List.of(new StopDto(
+                "1",
+                "przystanek_1",
+                "https://example.com",
+                true,
+                true,
+                false
+        ));
+
     }
     @GetMapping("/api/v1/stops/{id}")
     public List<Object> getStopsToId() {
