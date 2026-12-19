@@ -20,33 +20,82 @@ public class StopsEndpoint {
             boolean has_shelter,
             boolean has_ticket_machine
     ) {}
+    public record StopInput(
+            String name,
+            String image_url,
+            Boolean wheelchair_accessible,
+            Boolean has_shelter,
+            Boolean has_ticket_machine
+    ) {}
+
+    public record ErrorResponse(String error, String message) {}
     private final Map<Integer, Stops> stops = new ConcurrentHashMap<>();
     private final AtomicInteger atomicInteger = new AtomicInteger(1);
     public StopsEndpoint(){
         stops.put(atomicInteger.getAndIncrement() , new Stops(1 , "przystanek" , null , true, false, false));
     }
+
+    private boolean isValid(StopInput input){
+        if (input == null) return  false;
+
+        if (input.wheelchair_accessible() == null || input.has_shelter() == null || input.has_ticket_machine() == null) {
+            return false;
+        }
+        if(input.name() == null || input.name().isBlank() || input.name().length() > 255){
+            return false;
+        }
+        if (input.image_url() != null){
+            if (input.image_url().length() > 255) return false;
+            try {
+                java.net.URI uri = new java.net.URI(input.image_url());
+                String scheme = uri.getScheme();
+                if (scheme == null || (!scheme.equals("http") && !scheme.equals("https")) || uri.getHost() == null) {
+                    return false;
+                }
+            } catch (Exception e) {
+                return false;
+            }
+        }
+        return true;
+
+    }
+
+    private Integer parseValidId(String rawId) {
+        try {
+            int id = Integer.parseInt(rawId);
+            return id >= 1 ? id : null;
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
+
     @GetMapping("/api/v1/stops")
     public List<Stops> getStops(){
         return new ArrayList<>(stops.values());
 
     }
     @GetMapping("/api/v1/stops/{id}")
-    public ResponseEntity<Stops> getStopsToId(@PathVariable int id) {
-        Stops stops1 = stops.get(id);
-        if(stops1 == null){
-            return ResponseEntity.notFound().build();
+    public ResponseEntity<?> getStopsToId(@PathVariable String id) {
+        Integer parsedId = parseValidId(id);
+        if (parsedId == null) {
+            return ResponseEntity.badRequest().body(new ErrorResponse("Bad Request", "Invalid stop ID"));
         }
-        return  ResponseEntity.ok(stops1);
+
+        Stops stop = stops.get(parsedId);
+        if (stop == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ErrorResponse("Not Found", "Stop not found"));
+        }
+        return ResponseEntity.ok(stop);
     }
 
     @PostMapping("/api/v1/stops")
-    public ResponseEntity<Stops> createStops(@RequestBody Stops input){
-        if(input.name() == null || input.name().isBlank() || input.name().length() > 255){
-            return ResponseEntity.badRequest().build();
+    public ResponseEntity<?> createStops(@RequestBody StopInput input){
+
+        if (!isValid(input)) {
+            return ResponseEntity.badRequest().body(new ErrorResponse("Bad Request", "Invalid stop data"));
         }
-        if(input.image_url != null && input.image_url().length() > 255){
-            return ResponseEntity.badRequest().build();
-        }
+
         int id = atomicInteger.getAndIncrement();
         Stops created  = new Stops(
                 id,
@@ -64,19 +113,23 @@ public class StopsEndpoint {
     }
 
     @PutMapping("/api/v1/stops/{id}")
-    public ResponseEntity<Stops> putStops(@PathVariable int id , @RequestBody Stops input){
-        if (!stops.containsKey(id)){
-            return  ResponseEntity.notFound().build();
-        }
-        if(input.name() == null || input.name().isBlank() || input.name().length() > 255){
-            return ResponseEntity.badRequest().build();
-        }
-        if(input.image_url != null && input.image_url().length() > 255){
-            return ResponseEntity.badRequest().build();
+    public ResponseEntity<?> putStops(@PathVariable String id , @RequestBody StopInput input){
+        Integer parsedId = parseValidId(id);
+        if (parsedId == null) {
+            return ResponseEntity.badRequest().body(new ErrorResponse("Bad Request", "Invalid stop ID"));
         }
 
+        if (!stops.containsKey(parsedId)) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ErrorResponse("Not Found", "Stop not found"));
+        }
+
+        if (!isValid(input)) {
+            return ResponseEntity.badRequest().body(new ErrorResponse("Bad Request", "Invalid stop data"));
+        }
+
+
         Stops update  = new Stops(
-                id,
+                parsedId,
                 input.name(),
                 input.image_url(),
                 input.wheelchair_accessible(),
@@ -84,16 +137,22 @@ public class StopsEndpoint {
                 input.has_ticket_machine()
         );
 
-        stops.put(id , update);
+        stops.put(parsedId , update);
         return ResponseEntity.ok(update);
 
 
     }
     @DeleteMapping("/api/v1/stops/{id}")
-    public ResponseEntity<Void> deleteStops(@PathVariable int id){
-        if(stops.remove(id) == null){
-            return ResponseEntity.notFound().build();
+    public ResponseEntity<?> deleteStops(@PathVariable String id){
+        Integer parsedId = parseValidId(id);
+        if (parsedId == null) {
+            return ResponseEntity.badRequest().body(new ErrorResponse("Bad Request", "Invalid stop ID"));
         }
+
+        if (stops.remove(parsedId) == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ErrorResponse("Not Found", "Stop not found"));
+        }
+
         return ResponseEntity.noContent().build();
     }
 
