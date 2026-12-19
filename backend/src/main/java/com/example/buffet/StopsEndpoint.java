@@ -13,7 +13,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 @RestController
 public class StopsEndpoint {
     public record Stops(
-            int id,
+            Integer id,
             String name,
             String image_url,
             boolean wheelchair_accessible,
@@ -74,7 +74,7 @@ public class StopsEndpoint {
         if(input.image_url != null && input.image_url().length() > 255){
             return ResponseEntity.badRequest().build();
         }
-        
+
         Stops update  = new Stops(
                 id,
                 input.name(),
