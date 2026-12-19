@@ -9,8 +9,8 @@ import java.util.List;
 
 @RestController
 public class StopsEndpoint {
-    public record StopDto(
-            String id,
+    public record Stops(
+            int id,
             String name,
             String image_url,
             boolean wheelchair_accessible,
@@ -20,8 +20,8 @@ public class StopsEndpoint {
 
     @GetMapping("/api/v1/stops")
     public List<Object> getStops(){
-        return List.of(new StopDto(
-                "1",
+        return List.of(new Stops(
+                1,
                 "przystanek_1",
                 "https://example.com",
                 true,
