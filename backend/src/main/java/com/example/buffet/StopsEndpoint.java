@@ -69,6 +69,13 @@ public class StopsEndpoint {
         }
     }
 
+    private static final String EXPECTED_AUTH = "Bearer Kyqc49jIM+5+D0Sed8ZQ671gxkd7W/bBTWjDtZ0Zrgk=";
+
+    private boolean isAuthorized(String authHeader) {
+        return EXPECTED_AUTH.equals(authHeader);
+    }
+
+
 
     @GetMapping("/api/v1/stops")
     public List<Stops> getStops(){
@@ -90,7 +97,11 @@ public class StopsEndpoint {
     }
 
     @PostMapping("/api/v1/stops")
-    public ResponseEntity<?> createStops(@RequestBody StopInput input){
+    public ResponseEntity<?> createStops(@RequestHeader(value = "Authorization", required = false) String authHeader, @RequestBody StopInput input){
+
+        if (!isAuthorized(authHeader)) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(new ErrorResponse("Unauthorized", "Invalid or missing API key"));
+        }
 
         if (!isValid(input)) {
             return ResponseEntity.badRequest().body(new ErrorResponse("Bad Request", "Invalid stop data"));
@@ -113,7 +124,11 @@ public class StopsEndpoint {
     }
 
     @PutMapping("/api/v1/stops/{id}")
-    public ResponseEntity<?> putStops(@PathVariable String id , @RequestBody StopInput input){
+    public ResponseEntity<?> putStops( @RequestHeader(value = "Authorization", required = false) String authHeader, @PathVariable String id , @RequestBody StopInput input){
+        if (!isAuthorized(authHeader)) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(new ErrorResponse("Unauthorized", "Invalid or missing API key"));
+        }
+
         Integer parsedId = parseValidId(id);
         if (parsedId == null) {
             return ResponseEntity.badRequest().body(new ErrorResponse("Bad Request", "Invalid stop ID"));
@@ -143,7 +158,11 @@ public class StopsEndpoint {
 
     }
     @DeleteMapping("/api/v1/stops/{id}")
-    public ResponseEntity<?> deleteStops(@PathVariable String id){
+    public ResponseEntity<?> deleteStops(@RequestHeader(value = "Authorization", required = false) String authHeader, @PathVariable String id){
+        if (!isAuthorized(authHeader)) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(new ErrorResponse("Unauthorized", "Invalid or missing API key"));
+        }
+        
         Integer parsedId = parseValidId(id);
         if (parsedId == null) {
             return ResponseEntity.badRequest().body(new ErrorResponse("Bad Request", "Invalid stop ID"));
