@@ -8,7 +8,8 @@ function normalise(text){
     return text
     .toLowerCase()
     .normalise("NFD")
-    //.replace() dokoncz
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/ł/g, "l")
     .trim();
 }
 
