@@ -3,10 +3,14 @@ import { getStops } from '../api/stops.js'
 import StopCard from '../components/StopCard.jsx'
 import styles from './StopsPage.module.css'
 
+const PAGE_SIZE = 24
+
 export default function StopsPage() {
   const [stops, setStops] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
+
+const [limit, setLimit] = useState(PAGE_SIZE)
 
   useEffect(() => {
     getStops()
