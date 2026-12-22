@@ -4,10 +4,10 @@ export const STOP_PROPERTIES = [
   { key: "has_ticket_machine", param: "tickets", label: "Biletomat" },
 ];
 
-function normalise(text){
-    return text
+function normalize(text) {
+  return text
     .toLowerCase()
-    .normalise("NFD")
+    .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .replace(/ł/g, "l")
     .trim();
@@ -20,3 +20,4 @@ export function filterStops(stops, query, selected) {
       normalize(stop.name).includes(needle) &&
       selected.every((key) => stop[key] === true),
   );
+}
