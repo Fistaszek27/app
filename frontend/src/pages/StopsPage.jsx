@@ -3,9 +3,9 @@ import { useSearchParams } from 'react-router-dom'
 import { getStops } from '../api/stops.js'
 import StopCard from '../components/StopCard.jsx'
 import StopSearch from '../components/StopSearch.jsx'
-import { STOP_PROPERTIES, filterStops } from '../utils/stops.js'
-import styles from './StopsPage.module.css'
+import { STOP_PROPERTIES, filterStops } from '../utils/stopSearch.js'
 import searchStyles from '../components/StopSearch.module.css'
+import styles from './StopsPage.module.css'
 
 const PAGE_SIZE = 24
 
