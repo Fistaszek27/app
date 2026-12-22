@@ -1,6 +1,6 @@
 import { request } from "./client.js";
 
-const USE_MOCK_STOPS = true;
+const USE_MOCK_STOPS = false;
 
 const MOCK_STOPS = [
   { id: 1, name: "Rynek", image_url: "/images/stops/rynek.jpg" },
