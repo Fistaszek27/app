@@ -9,7 +9,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
+import org.springframework.web.bind.annotation.CrossOrigin;
 
+
+@CrossOrigin(origins = "*")
 @RestController
 public class StopsEndpoint {
     public record Stops(
@@ -162,7 +165,7 @@ public class StopsEndpoint {
         if (!isAuthorized(authHeader)) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(new ErrorResponse("Unauthorized", "Invalid or missing API key"));
         }
-        
+
         Integer parsedId = parseValidId(id);
         if (parsedId == null) {
             return ResponseEntity.badRequest().body(new ErrorResponse("Bad Request", "Invalid stop ID"));
