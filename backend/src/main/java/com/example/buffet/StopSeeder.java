@@ -7,12 +7,14 @@ import org.springframework.stereotype.Component;
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.util.LinkedHashMap;
 import java.util.Map;
 
 @Component
 public class StopSeeder implements CommandLineRunner {
 
     private final StopRepository stopRepository;
+    private final LineRepository lineRepository;
 
     private static final Map<String, String> IMAGE_BY_NAME = Map.ofEntries(
             Map.entry("Turing Terminal", "/picture/turingTerminal.png"),
@@ -32,15 +34,35 @@ public class StopSeeder implements CommandLineRunner {
             Map.entry("Quantum Commons", "/picture/quantum Commons.png")
     );
 
-    public StopSeeder(StopRepository stopRepository) {
+
+    private static final Map<String, String> COLOR_BY_LINE = Map.of(
+            "A", "#00A562",
+            "B", "#F8B322",
+            "C", "#CF003D",
+            "1", "#7A0026",
+            "2", "#0072CE",
+            "3", "#E35205"
+    );
+
+    public StopSeeder(StopRepository stopRepository, LineRepository lineRepository) {
         this.stopRepository = stopRepository;
+        this.lineRepository = lineRepository;
     }
 
     @Override
     public void run(String... args) throws Exception {
-        if (stopRepository.count() > 0) {
+
+        System.out.println("=== DEBUG SEEDER START ===");
+        System.out.println("Liczba linii przed: " + lineRepository.count());
+
+        if (lineRepository.count() > 0) {
+            System.out.println("=== DEBUG: Linie juz sa, wychodze! ===");
             return;
         }
+        stopRepository.deleteAll();
+
+
+            Map<String, Line> linesByNumber = new LinkedHashMap<>();
 
         ClassPathResource resource = new ClassPathResource("stops.csv");
         try (BufferedReader reader = new BufferedReader(
@@ -52,10 +74,11 @@ public class StopSeeder implements CommandLineRunner {
 
                 String[] cols = line.split(",", -1);
                 String name = cols[1].trim();
+                String rawLines = cols[2].trim();
 
                 Stop stop = new Stop();
                 stop.setName(name);
-                stop.setLines(cols[2].trim());
+                stop.setLines(rawLines);
                 stop.setTransfer(Boolean.parseBoolean(cols[3].trim()));
                 stop.setTransferLines(cols[4].trim());
                 stop.setX(cols[5].isBlank() ? null : Double.parseDouble(cols[5].trim()));
@@ -69,8 +92,42 @@ public class StopSeeder implements CommandLineRunner {
                 String csvImage = cols.length > 12 ? cols[12].trim() : "";
                 stop.setImageUrl(!csvImage.isEmpty() ? csvImage : IMAGE_BY_NAME.get(name));
 
-                stopRepository.save(stop);
+                Stop savedStop = stopRepository.save(stop);
+
+                // Tworzenie powiązań linii z przystankiem na podstawie kolumny lines
+                if (!rawLines.isEmpty()) {
+                    for (String lineNum : rawLines.split("[;|/]")) {
+                        String cleanNum = lineNum.trim();
+                        if (cleanNum.isEmpty()) continue;
+
+                        Line transportLine = linesByNumber.computeIfAbsent(cleanNum, num -> {
+                            Line newLine = new Line();
+                            newLine.setNumber(num);
+                            newLine.setName("Line " + num);
+                            newLine.setType(num.matches("[A-Z]+") ? "metro" : "tram");
+                            newLine.setColor(COLOR_BY_LINE.getOrDefault(num, "#0072CE"));
+
+                            Journey journey = new Journey();
+                            journey.setLine(newLine);
+                            journey.setDirection(Direction.values()[0]);
+                            newLine.getJourneys().add(journey);
+
+                            return newLine;
+                        });
+
+                        Journey journey = transportLine.getJourneys().get(0);
+                        JourneyStop js = new JourneyStop();
+                        js.setJourney(journey);
+                        js.setStop(savedStop);
+                        js.setStopOrder(journey.getStops().size() + 1);
+                        journey.getStops().add(js);
+                    }
+                }
             }
+        }
+
+        if (lineRepository.count() == 0 && !linesByNumber.isEmpty()) {
+            lineRepository.saveAll(linesByNumber.values());
         }
     }
 }

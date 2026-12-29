@@ -1,11 +1,12 @@
 package com.example.buffet;
 
+import com.example.buffet.StopRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
+
 
 @CrossOrigin(origins = "*")
 @RestController
@@ -17,13 +18,21 @@ public class StopsEndpoint {
         this.stopRepository = stopRepository;
     }
 
+    public record LineSummary(
+            Integer id,
+            String number,
+            String color
+    ) {}
+
+
     public record Stops(
             Integer id,
             String name,
             String image_url,
             boolean wheelchair_accessible,
             boolean has_shelter,
-            boolean has_ticket_machine
+            boolean has_ticket_machine,
+            List<LineSummary> lines
     ) {}
 
     public record StopInput(
@@ -36,15 +45,28 @@ public class StopsEndpoint {
 
     public record ErrorResponse(String error, String message) {}
 
-    private Stops toDto(Stop s) {
+    private Stops toDto(Stop s, List<LineSummary> lines) {
         return new Stops(
                 s.getId(),
                 s.getName(),
                 s.getImageUrl(),
                 s.isWheelchairAccessible(),
                 s.isHasShelter(),
-                s.isHasTicketMachine()
+                s.isHasTicketMachine(),
+                lines != null ? lines : List.of()
         );
+    }
+
+
+    private Map<Integer, List<LineSummary>> getLinesByStopId() {
+        Map<Integer, List<LineSummary>> map = new HashMap<>();
+        for (Object[] row : stopRepository.findAllStopLines()) {
+            Integer stopId = (Integer) row[0];
+            Line line = (Line) row[1];
+            map.computeIfAbsent(stopId, k -> new ArrayList<>())
+                    .add(new LineSummary(line.getId(), line.getNumber(), line.getColor()));
+        }
+        return map;
     }
 
     private boolean isValid(StopInput input) {
@@ -88,7 +110,10 @@ public class StopsEndpoint {
 
     @GetMapping("/api/v1/stops")
     public List<Stops> getStops() {
-        return stopRepository.findAll().stream().map(this::toDto).toList();
+        Map<Integer, List<LineSummary>> linesByStop = getLinesByStopId();
+        return stopRepository.findAll().stream()
+                .map(stop -> toDto(stop, linesByStop.get(stop.getId())))
+                .toList();
     }
 
     @GetMapping("/api/v1/stops/{id}")
@@ -102,7 +127,9 @@ public class StopsEndpoint {
         if (stop.isEmpty()) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ErrorResponse("Not Found", "Stop not found"));
         }
-        return ResponseEntity.ok(toDto(stop.get()));
+
+        List<LineSummary> lines = getLinesByStopId().get(parsedId);
+        return ResponseEntity.ok(toDto(stop.get(), lines));
     }
 
     @PostMapping("/api/v1/stops")
@@ -122,7 +149,7 @@ public class StopsEndpoint {
         entity.setHasTicketMachine(input.has_ticket_machine());
 
         Stop saved = stopRepository.save(entity);
-        return ResponseEntity.status(HttpStatus.CREATED).body(toDto(saved));
+        return ResponseEntity.status(HttpStatus.CREATED).body(toDto(saved, List.of()));
     }
 
     @PutMapping("/api/v1/stops/{id}")
@@ -153,7 +180,8 @@ public class StopsEndpoint {
         entity.setHasTicketMachine(input.has_ticket_machine());
 
         Stop updated = stopRepository.save(entity);
-        return ResponseEntity.ok(toDto(updated));
+        List<LineSummary> lines = getLinesByStopId().get(parsedId);
+        return ResponseEntity.ok(toDto(updated, lines));
     }
 
     @DeleteMapping("/api/v1/stops/{id}")

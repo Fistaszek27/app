@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { getLines } from '../api/lines.js'
 
 function getContrastTextColor(hexColor) {
@@ -60,59 +61,63 @@ export default function LinesPage() {
             const textColor = getContrastTextColor(bgColor)
 
             return (
-              <li
-                key={line.id}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '1rem',
-                  padding: '1rem',
-                  border: '1px solid #e5e7eb',
-                  borderLeft: `8px solid ${bgColor}`,
-                  borderRadius: '8px',
-                  backgroundColor: '#ffffff',
-                }}
-              >
-                <span
-                  aria-label={`Numer linii ${line.number}`}
+              <li key={line.id}>
+                <Link
+                  to={`/lines/${line.id}`}
                   style={{
-                    display: 'inline-flex',
+                    display: 'flex',
                     alignItems: 'center',
-                    justifyContent: 'center',
-                    minWidth: '3.25rem',
-                    height: '3.25rem',
-                    padding: '0 0.75rem',
+                    gap: '1rem',
+                    padding: '1rem',
+                    border: '1px solid #e5e7eb',
+                    borderLeft: `8px solid ${bgColor}`,
                     borderRadius: '8px',
-                    backgroundColor: bgColor,
-                    color: textColor,
-                    fontWeight: 'bold',
-                    fontSize: '1.25rem',
+                    backgroundColor: '#ffffff',
+                    textDecoration: 'none',
+                    color: 'inherit',
                   }}
                 >
-                  {line.number}
-                </span>
-
-                <div style={{ flex: 1 }}>
-                  <h2 style={{ margin: 0, fontSize: '1.2rem' }}>{line.name}</h2>
-                  <p style={{ margin: '0.25rem 0 0', color: '#374151' }}>
-                    <strong>Typ:</strong> {line.type}
-                  </p>
-                </div>
-
-                <div style={{ textAlign: 'right', fontSize: '0.875rem', color: '#4b5563' }}>
                   <span
+                    aria-label={`Numer linii ${line.number}`}
                     style={{
-                      display: 'inline-block',
-                      width: '12px',
-                      height: '12px',
-                      borderRadius: '50%',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      minWidth: '3.25rem',
+                      height: '3.25rem',
+                      padding: '0 0.75rem',
+                      borderRadius: '8px',
                       backgroundColor: bgColor,
-                      marginRight: '6px',
-                      verticalAlign: 'middle',
+                      color: textColor,
+                      fontWeight: 'bold',
+                      fontSize: '1.25rem',
                     }}
-                  />
-                  <code>{bgColor}</code>
-                </div>
+                  >
+                    {line.number}
+                  </span>
+
+                  <div style={{ flex: 1 }}>
+                    <h2 style={{ margin: 0, fontSize: '1.2rem' }}>{line.name}</h2>
+                    <p style={{ margin: '0.25rem 0 0', color: '#374151' }}>
+                      <strong>Typ:</strong> {line.type}
+                    </p>
+                  </div>
+
+                  <div style={{ textAlign: 'right', fontSize: '0.875rem', color: '#4b5563' }}>
+                    <span
+                      style={{
+                        display: 'inline-block',
+                        width: '12px',
+                        height: '12px',
+                        borderRadius: '50%',
+                        backgroundColor: bgColor,
+                        marginRight: '6px',
+                        verticalAlign: 'middle',
+                      }}
+                    />
+                    <code>{bgColor}</code>
+                  </div>
+                </Link>
               </li>
             )
           })}
