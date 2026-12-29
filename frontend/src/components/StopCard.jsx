@@ -12,7 +12,6 @@ function getTextColor(bgColor) {
 
 export default function StopCard({ stop }) {
   return (
-      {stop.image_url ? (
     <article className={styles.card}>
       <Link to={`/stops/${stop.id}`} className={styles.stopLink}>
         {stop.image_url ? (
