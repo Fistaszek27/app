@@ -68,7 +68,7 @@ public class StopSeeder implements CommandLineRunner {
         try (BufferedReader reader = new BufferedReader(
                 new InputStreamReader(resource.getInputStream(), StandardCharsets.UTF_8))) {
 
-            String line = reader.readLine(); // pomijamy nagłówek
+            String line = reader.readLine(); 
             while ((line = reader.readLine()) != null) {
                 if (line.isBlank()) continue;
 
@@ -94,7 +94,7 @@ public class StopSeeder implements CommandLineRunner {
 
                 Stop savedStop = stopRepository.save(stop);
 
-                // Tworzenie powiązań linii z przystankiem na podstawie kolumny lines
+
                 if (!rawLines.isEmpty()) {
                     for (String lineNum : rawLines.split("[;|/]")) {
                         String cleanNum = lineNum.trim();
