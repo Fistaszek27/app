@@ -52,11 +52,9 @@ public class StopSeeder implements CommandLineRunner {
     @Override
     public void run(String... args) throws Exception {
 
-        System.out.println("=== DEBUG SEEDER START ===");
-        System.out.println("Liczba linii przed: " + lineRepository.count());
+
 
         if (lineRepository.count() > 0) {
-            System.out.println("=== DEBUG: Linie juz sa, wychodze! ===");
             return;
         }
         stopRepository.deleteAll();
@@ -68,7 +66,7 @@ public class StopSeeder implements CommandLineRunner {
         try (BufferedReader reader = new BufferedReader(
                 new InputStreamReader(resource.getInputStream(), StandardCharsets.UTF_8))) {
 
-            String line = reader.readLine(); 
+            String line = reader.readLine();
             while ((line = reader.readLine()) != null) {
                 if (line.isBlank()) continue;
 
